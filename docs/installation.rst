@@ -52,7 +52,7 @@ Build the single-version HTML site with:
 
 .. code-block:: console
 
-   uv run sphinx-build -b html -W --keep-going docs docs/_build/html
+   uv run --group docs sphinx-build -b html -W --keep-going docs docs/_build/html
 
 The ``-W`` option treats documentation warnings as errors, and ``--keep-going``
 reports multiple issues in a single build.

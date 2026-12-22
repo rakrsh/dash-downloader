@@ -29,7 +29,7 @@ Checks
    uv run pytest tests/unit tests/integration
    uv run playwright install chromium
    uv run pytest tests/e2e
-   uv run sphinx-build -b html -W --keep-going docs docs/_build/html
+   uv run --group docs sphinx-build -b html -W --keep-going docs docs/_build/html
    uv build
 
 The browser end-to-end tests require the Chromium browser installed by Playwright.
@@ -47,3 +47,20 @@ descriptions consistent with :doc:`guides/component` and
 Run the strict Sphinx build before submitting changes. A warning is treated as an
 error in CI so broken cross-references, invalid directives, and missing API
 symbols are caught early.
+
+Versioned documentation
+-----------------------
+
+The published site has a development edition built from ``main`` and one edition
+for each stable semantic-version Git tag (for example ``v0.1.0``). Prerelease
+tags are excluded. The build requires the relevant refs locally:
+
+.. code-block:: console
+
+   git fetch --all --tags
+   uv run --group docs python scripts/build_versioned_docs.py
+
+The script writes all editions and a version manifest under
+``docs/_build/versioned``. Its root ``index.html`` redirects to ``dev/index.html``.
+The single-version ``sphinx-build`` command remains useful for fast local edits
+and is used by pull-request validation.

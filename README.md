@@ -48,12 +48,23 @@ The detailed Sphinx documentation uses the Furo theme. Build it locally with:
 
 ```shell
 uv sync --group docs
-uv run sphinx-build -b html -W --keep-going docs docs/_build/html
+uv run --group docs sphinx-build -b html -W --keep-going docs docs/_build/html
 ```
 
 Open `docs/_build/html/index.html` to browse the generated site. The guide covers
 installation, Dash setup, download sources, component status and cancellation,
 Flask/ASGI adapters, security, deployment, and the Python API.
+
+The published site contains a development edition from `main` and separate
+editions for stable semantic-version tags. To build all versions locally, fetch
+the relevant Git refs and run:
+
+```shell
+uv run --group docs python scripts/build_versioned_docs.py
+```
+
+The versioned site is written to `docs/_build/versioned`; its root page redirects
+to the development edition.
 
 ## Quick start (Dash / Flask)
 
