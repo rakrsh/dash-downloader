@@ -1,0 +1,12 @@
+{
+  "release-type": "python",
+  "packages": {
+    ".": {
+      "release-type": "python",
+      "extra-files": [
+        "package.json",
+        "src/dash_downloader/__init__.py"
+      ]
+    }
+  }
+}
