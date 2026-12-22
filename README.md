@@ -157,7 +157,7 @@ The optional `s3` extra provides a boto3-based URL helper.
 ## Development
 
 ```shell
-uv sync --extra dev
+uv sync --group dev
 uv run pytest tests/unit tests/integration
 uv run ruff check .
 uv run ruff format --check .
