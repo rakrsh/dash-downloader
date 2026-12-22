@@ -60,11 +60,7 @@ jobs:
           else
             echo "stable=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Build and validate single-version documentation
-        if: >-
-          github.event_name == 'pull_request' ||
-          (github.event_name == 'workflow_dispatch' &&
-            github.ref != 'refs/heads/main')
+      - name: Build and validate current documentation
         run: uv run --locked --group docs sphinx-build -W --keep-going -b html docs docs/_build/versioned
       - name: Build all documentation versions
         if: >-
