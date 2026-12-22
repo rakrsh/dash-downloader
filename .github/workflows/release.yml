@@ -1,40 +1,121 @@
 name: Release
 
 on:
-  push:
-    branches: [main]
   release:
-    types: [published]
+    types: [published, prereleased]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
 
 jobs:
-  release-please:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+  build:
+    name: Build and verify release
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
-          config-file: .release-please-config.json
-          manifest-file: .release-please-manifest.json
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release commit is on main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "Release commit $GITHUB_SHA is not on main."
+            exit 1
+          }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # astral-sh/setup-uv v10.4.2
+        with:
+          version: "0.14.0"
+          enable-cache: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # pnpm/action-setup v6.1.1
+        with:
+          version: "10.34.7"
+          run_install: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          uv sync --locked --group dev --group examples
+      - name: Build component and generated API
+        run: pnpm build
+      - name: Verify generated files are committed
+        run: >-
+          git diff --exit-code --
+          dash_file_uploader/FileUploader.py
+          dash_file_uploader/metadata.json
+          dash_file_uploader/dash_file_uploader.min.js
+          dash_file_uploader/package-info.json
+      - name: Run release quality gates
+        run: |
+          pnpm audit --audit-level low
+          pnpm test
+          pnpm lint
+          pnpm typecheck
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy
+          uv run pytest
+          uv run pip-audit
+      - name: Verify release tag and package versions
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          uv run python -c "import json, os, tomllib; version = tomllib.load(open('pyproject.toml', 'rb'))['project']['version']; tag = os.environ['RELEASE_TAG']; assert tag == f'v{version}', f'{tag} does not match v{version}'; assert json.load(open('package-info.json', encoding='utf-8'))['version'] == version"
+      - name: Build Python distributions
+        run: uv build
+      - name: Verify clean-environment wheel installation
+        run: |
+          uv venv .venv-check
+          uv pip install --python .venv-check/bin/python dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/.venv-check/bin/python" -c "import dash_file_uploader; print(dash_file_uploader.__version__)"
+      - name: Verify clean-environment source distribution installation
+        run: |
+          uv venv "$RUNNER_TEMP/.venv-sdist"
+          uv pip install --python "$RUNNER_TEMP/.venv-sdist/bin/python" "$GITHUB_WORKSPACE"/dist/*.tar.gz
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/.venv-sdist/bin/python" -c "import dash_file_uploader; print(dash_file_uploader.__version__)"
+      - name: Upload release distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        with:
+          name: python-distributions
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
 
   publish:
-    if: github.event_name == 'release'
-    runs-on: ubuntu-latest
+    name: Publish release
+    needs: build
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     environment: pypi
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - uses: actions/setup-node@v4
+      - name: Download release distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # actions/download-artifact v8.0.2
         with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run build
-      - run: uv build --no-sources
-      - run: uvx twine check dist/*
-      - uses: pypa/gh-action-pypi-publish@release/v1
+          name: python-distributions
+          path: dist
+      - name: Upload distributions to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" dist/* --clobber
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # pypa/gh-action-pypi-publish v1.14.3
