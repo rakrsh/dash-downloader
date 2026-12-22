@@ -75,3 +75,11 @@ Architecture at a glance
 
    Control-plane descriptors stay small; file bytes use the separate data-plane
    stream and never travel inside Dash callback JSON.
+
+Documentation versions
+----------------------
+
+The development edition tracks ``main`` and is published as ``/dev/``. Stable
+semantic-version tags are published as separate editions (for example
+``/v0.1.0/``) and can be selected using the **Documentation version** menu in
+the sidebar. Prerelease tags are excluded.

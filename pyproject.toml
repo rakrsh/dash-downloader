@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dash-downloader"
-version = "0.1.0"
+version = "0.1.dev0"
 description = "Secure streaming downloads for Dash and Python web applications"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -61,6 +61,7 @@ packages = ["src/dash_downloader"]
 [tool.hatch.build.targets.sdist]
 include = [
   "/docs",
+  "/scripts",
   "/src",
   "/tests",
   "/README.md",
