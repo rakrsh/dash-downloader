@@ -1,0 +1,49 @@
+Development
+===========
+
+Environment
+-----------
+
+The project uses ``uv`` for Python dependencies and npm for the TypeScript bundle:
+
+.. code-block:: console
+
+   uv sync --group dev --group docs
+   npm ci
+
+Build the browser bundle before testing Dash pages:
+
+.. code-block:: console
+
+   npm run typecheck
+   npm run build
+
+Checks
+------
+
+.. code-block:: console
+
+   uv run ruff check .
+   uv run ruff format --check .
+   uv run mypy src/dash_downloader
+   uv run pytest tests/unit tests/integration
+   uv run playwright install chromium
+   uv run pytest tests/e2e
+   uv run sphinx-build -b html -W --keep-going docs docs/_build/html
+   uv build
+
+The browser end-to-end tests require the Chromium browser installed by Playwright.
+Python tests cover ticket signing, HTTP headers, file/generator sources, and the
+Flask and ASGI adapters.
+
+Documentation conventions
+-------------------------
+
+Documentation sources are reStructuredText files under ``docs/``. Use Sphinx
+directives for API references and code examples, and keep public behavior
+descriptions consistent with :doc:`guides/component` and
+:doc:`guides/security`.
+
+Run the strict Sphinx build before submitting changes. A warning is treated as an
+error in CI so broken cross-references, invalid directives, and missing API
+symbols are caught early.

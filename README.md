@@ -5,6 +5,33 @@ keeps file bytes out of Dash callback payloads and provides signed, expiring dow
 links, local-file range requests, generator streaming, and a headless React component
 that reports progress and supports cancellation.
 
+## Visual references
+
+The component is headless; these diagrams explain the data flow and illustrate
+status UI that an application can build around it.
+
+### Architecture and data flow
+
+![Dash callback, signed descriptor, browser component, adapter, and storage architecture](docs/_static/architecture.svg)
+
+*The callback returns a small descriptor. Download bytes travel directly through
+the HTTP adapter rather than through callback JSON.*
+
+### Example status panel
+
+![Illustrative application download panel with downloading, completed, and error states](docs/_static/component-status.svg)
+
+*Illustrative host-application UI; these visual controls are not rendered by the
+Downloader component itself.*
+
+### Browser transfer modes
+
+![Stream, native, and auto download mode comparison](docs/_static/transfer-modes.svg)
+
+### Ticket and byte-range flow
+
+![HMAC ticket validation and local file HTTP range response flow](docs/_static/range-request.svg)
+
 ## Install
 
 ```shell
@@ -12,7 +39,21 @@ pip install dash-downloader
 ```
 
 For development, install the JavaScript toolchain with `npm ci` and the Python
-development dependencies with `uv sync --extra dev`.
+development dependencies with `uv sync --group dev`. Install documentation
+dependencies with `uv sync --group docs`.
+
+## Documentation
+
+The detailed Sphinx documentation uses the Furo theme. Build it locally with:
+
+```shell
+uv sync --group docs
+uv run sphinx-build -b html -W --keep-going docs docs/_build/html
+```
+
+Open `docs/_build/html/index.html` to browse the generated site. The guide covers
+installation, Dash setup, download sources, component status and cancellation,
+Flask/ASGI adapters, security, deployment, and the Python API.
 
 ## Quick start (Dash / Flask)
 
@@ -132,5 +173,6 @@ uv build
 Compare the streaming endpoint with Dash's base64 helper using
 `uv run python benchmarks/bench_vs_dcc_download.py --size-mb 64`.
 
-See [implementation-plan.md](implementation-plan.md) for the architecture and
-release roadmap.
+See the [Sphinx documentation](docs/index.rst) for detailed usage and API
+reference, and [implementation-plan.md](implementation-plan.md) for the
+architecture and release roadmap.
