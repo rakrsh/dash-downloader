@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dash-downloader"
+version = "0.1.0"
+description = "Secure streaming downloads for Dash and Python web applications"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Ravi Sharma" }]
+keywords = ["dash", "download", "streaming"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: Dash",
+  "Framework :: Flask",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = ["dash>=2.17"]
+
+[project.optional-dependencies]
+s3 = ["boto3>=1.35"]
+dev = [
+  "mypy>=1.13",
+  "playwright>=1.49",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/rakrsh/dash-downloader"
+Issues = "https://github.com/rakrsh/dash-downloader/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dash_downloader"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/dash_downloader/dash_downloader.min.js" = "dash_downloader/dash_downloader.min.js"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/pyproject.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["dash_downloader"]
+strict = true
+warn_unused_ignores = true
+

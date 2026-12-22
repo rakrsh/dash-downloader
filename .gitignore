@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# JavaScript tooling
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
