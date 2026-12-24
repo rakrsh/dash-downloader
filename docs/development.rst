@@ -45,6 +45,33 @@ The themed UI browser tests also require the examples group. Install it with
 licensed package is not installed; use an environment containing DDK and run
 pytest without resynchronizing it to exercise those cases.
 
+Security checks and SBOMs
+-------------------------
+
+The security workflow runs CodeQL's security-extended queries for Python,
+JavaScript/TypeScript, and GitHub Actions on pull requests, pushes to ``main``,
+and weekly. Results appear in GitHub code scanning; configure branch protection
+to require checks before merging. It also audits the locked Python dependencies
+on Linux with Python 3.10 through 3.14 and the npm lockfile, including development
+dependencies. Platform-specific Python dependencies not installed on Linux are
+not covered by this audit. The Python 3.10 environment is audited from Python
+3.12 because the audit tool's cache dependency has no patched release supporting
+Python 3.10. Run the dependency checks locally on Python 3.11 or newer with:
+
+.. code-block:: console
+
+   uv run --locked --all-extras --all-groups pip-audit --skip-editable
+   npm audit --audit-level=low
+
+The workflow uploads CycloneDX SBOMs as an artifact, and release builds attach
+them to the GitHub release. The Python SBOM covers locked runtime dependencies
+and all optional extras across supported environments; the npm SBOM covers the
+lockfile, including frontend build dependencies. These inventories describe
+the lockfiles, not every dependency that a downstream installation might resolve
+or the exact contents of the bundled JavaScript. Python SBOM export is a uv
+preview feature. Dependabot alerts and security updates are separate GitHub
+repository settings.
+
 Copilot customization
 ---------------------
 

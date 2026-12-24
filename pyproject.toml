@@ -33,12 +33,15 @@ s3 = ["boto3>=1.35"]
 [dependency-groups]
 dev = [
   "mypy>=1.13",
-  "pip-audit>=2.7",
   "playwright>=1.50",
   "pytest>=8.3",
   "pyyaml>=6",
   "ruff>=0.8",
   "types-PyYAML>=6",
+]
+security = [
+  # pip-audit's cache dependency has no patched Python 3.10-compatible release.
+  "pip-audit>=2.7; python_version >= '3.11'",
 ]
 docs = [
   "furo>=2025.9; python_full_version >= '3.11.5'",
