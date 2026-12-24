@@ -39,6 +39,14 @@ Flask/ASGI status and streaming behavior. Browser tests exercise stream, native,
 and automatic transfer modes, direct signed URLs, progress, cancellation,
 repeatability, and HTTP failure reporting.
 
+Copilot customization
+---------------------
+
+The root ``AGENTS.md`` points assistants to repository-wide guidance in
+``.github/copilot-instructions.md``. Custom agents and task-specific skills for
+testing and release readiness are in ``.github/agents`` and ``.github/skills``.
+Availability and automatic loading depend on the assistant and client.
+
 Documentation conventions
 -------------------------
 
