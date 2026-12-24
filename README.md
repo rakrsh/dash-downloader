@@ -39,8 +39,9 @@ pip install dash-downloader
 ```
 
 For development, install the JavaScript toolchain with `npm ci` and the Python
-development dependencies with `uv sync --group dev`. Install documentation
-dependencies with `uv sync --group docs`.
+development dependencies with `uv sync --group dev`. The development group includes
+Playwright for browser tests. Install documentation dependencies with
+`uv sync --group docs`.
 
 ## Documentation
 
@@ -168,7 +169,7 @@ The optional `s3` extra provides a boto3-based URL helper.
 ## Development
 
 ```shell
-uv sync --group dev
+uv sync --locked --group dev
 uv run pytest tests/unit tests/integration
 uv run ruff check .
 uv run ruff format --check .

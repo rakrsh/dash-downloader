@@ -4,7 +4,7 @@ Installation
 Requirements
 ------------
 
-* Python 3.11 or newer.
+* Python 3.10 or newer (below Python 4).
 * Dash 2.17 or newer (installed as a package dependency).
 * A supported browser with the Fetch and Streams APIs for progress-reporting
   downloads. Native mode uses an ordinary browser download.

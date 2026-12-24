@@ -7,7 +7,7 @@ name = "dash-downloader"
 version = "0.1.dev0"
 description = "Secure streaming downloads for Dash and Python web applications"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10,<4"
 license = { file = "LICENSE" }
 authors = [{ name = "Ravi Sharma" }]
 keywords = ["dash", "download", "streaming"]
@@ -19,9 +19,11 @@ classifiers = [
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Typing :: Typed",
 ]
 dependencies = ["dash>=2.17"]
@@ -31,7 +33,8 @@ s3 = ["boto3>=1.35"]
 [dependency-groups]
 dev = [
   "mypy>=1.13",
-  "pip-audit>=2.7; python_version >= '3.11'",
+  "pip-audit>=2.7",
+  "playwright>=1.50",
   "pytest>=8.3",
   "pyyaml>=6",
   "ruff>=0.8",
@@ -39,7 +42,8 @@ dev = [
 ]
 docs = [
   "furo>=2025.9; python_full_version >= '3.11.5'",
-  "sphinx>=8.2,<9; python_full_version >= '3.11.5'",
+  "furo>=2025.9; python_full_version >= '3.11.5'",
+  "sphinx>=9,<10; python_full_version >= '3.11.5'",
   "sphinx-copybutton>=0.5; python_full_version >= '3.11.5'",
   "sphinx-multiversion>=0.2; python_full_version >= '3.11.5'",
 ]
@@ -75,16 +79,20 @@ addopts = "-ra"
 
 [tool.ruff]
 line-length = 100
-target-version = "py311"
+target-version = "py310"
 src = ["src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.10"
 mypy_path = "src"
 packages = ["dash_downloader"]
 strict = true
 warn_unused_ignores = true
+
+[tool.uv]
+# Sphinx's current Docutils upper bound predates the security fix; strict docs CI verifies compatibility.
+override-dependencies = ["docutils>=0.23.1"]
 

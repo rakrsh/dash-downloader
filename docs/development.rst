@@ -33,8 +33,11 @@ Checks
    uv build
 
 The browser end-to-end tests require the Chromium browser installed by Playwright.
-Python tests cover ticket signing, HTTP headers, file/generator sources, and the
-Flask and ASGI adapters.
+Python tests cover configuration, ticket signing, local and generated sources,
+DataFrame CSV output, custom providers, the S3 URL helper, response headers, and
+Flask/ASGI status and streaming behavior. Browser tests exercise stream, native,
+and automatic transfer modes, direct signed URLs, progress, cancellation,
+repeatability, and HTTP failure reporting.
 
 Documentation conventions
 -------------------------

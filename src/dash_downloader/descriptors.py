@@ -82,7 +82,26 @@ class DownloadManager:
         self, source: ChunkSource, *, filename: str, size_bytes: int | None = None
     ) -> dict[str, Any]:
         """Create a descriptor for a byte/text iterable or a repeatable factory."""
-        return self._descriptor(self.providers["generator"], source, filename, size_bytes)
+        return self.stream_from_provider(
+            "generator", source, filename=filename, size_bytes=size_bytes
+        )
+
+    def stream_from_provider(
+        self,
+        provider_name: str,
+        source: Any,
+        *,
+        filename: str,
+        size_bytes: int | None = None,
+    ) -> dict[str, Any]:
+        """Create a descriptor using a registered storage provider."""
+        if size_bytes is not None and size_bytes < 0:
+            raise ValueError("size_bytes cannot be negative")
+        try:
+            provider = self.providers[provider_name]
+        except KeyError as exc:
+            raise ValueError(f"No provider named {provider_name!r} is registered") from exc
+        return self._descriptor(provider, source, filename, size_bytes)
 
     def stream_dataframe(
         self, dataframe: Any, *, filename: str, chunk_rows: int = 10_000
