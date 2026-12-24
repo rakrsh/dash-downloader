@@ -12,8 +12,10 @@ def test_ticket_round_trip_and_tamper_detection() -> None:
     ticket = signer.sign({"provider": "local", "key": "report.csv"}, 60)
 
     assert signer.verify(ticket)["key"] == "report.csv"
+    payload, signature = ticket.split(".", 1)
+    tampered_signature = ("A" if signature[0] != "A" else "B") + signature[1:]
     with pytest.raises(InvalidTicket):
-        signer.verify(ticket[:-1] + ("A" if ticket[-1] != "A" else "B"))
+        signer.verify(f"{payload}.{tampered_signature}")
 
 
 def test_expired_ticket_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
