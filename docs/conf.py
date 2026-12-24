@@ -7,6 +7,7 @@ from pathlib import Path
 import tomllib
 
 VERSION_SOURCE_DIR = os.environ.get("SPHINX_MULTIVERSION_SOURCEDIR")
+VERSION_NAME = os.environ.get("SPHINX_MULTIVERSION_NAME")
 ROOT = (
     Path(VERSION_SOURCE_DIR).resolve().parent
     if VERSION_SOURCE_DIR
@@ -19,7 +20,8 @@ project_metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="u
 project = "dash-downloader"
 author = "Ravi Sharma"
 copyright = f"2026, {author}"
-release = project_metadata["version"]
+package_version = project_metadata["version"]
+release = "dev" if VERSION_NAME == "main" or not VERSION_SOURCE_DIR else package_version
 version = release
 
 extensions = [

@@ -13,6 +13,9 @@ or inaccessible setting from a passing check.
 
 ## Check release gates
 
+- Confirm package metadata, the runtime `__version__`, package.json, docs, and
+  the intended release tag all agree. Mark the development/docs edition as
+  `dev`; stable tags use their semantic version.
 - Compare the intended tag to the Python package version and check supported
   versions against the actual CI matrix. Check that release documentation and
   generated frontend bundle match the candidate; avoid overwriting user changes.
@@ -26,6 +29,10 @@ or inaccessible setting from a passing check.
 - Verify wheel and sdist installation and imports in clean environments when
   possible. A local build does not verify GitHub permissions, PyPI trusted
   publishing, all supported platforms, or the release workflow itself.
+- Confirm macOS is intentionally excluded unless coverage is required. Current
+  release policy uses Ubuntu and Windows for CI matrices.
+- Verify `workflow_dispatch` is present for manually dispatchable workflows.
+- Verify every `uses:` action reference is pinned to a full immutable commit SHA.
 
 ## Report
 
