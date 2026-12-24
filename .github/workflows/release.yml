@@ -56,7 +56,7 @@ jobs:
           uv run ruff format --check .
           uv run mypy src/dash_downloader
           uv run --group examples pytest
-          uv run pip-audit --skip-editable
+          uv run --locked --all-extras --all-groups pip-audit --skip-editable
           uv run --group docs sphinx-build -b html -W --keep-going docs docs/_build/release
       - name: Verify release tag matches package version
         env:
@@ -79,6 +79,18 @@ jobs:
           uv pip install --python "$RUNNER_TEMP/.venv-sdist/bin/python" "$GITHUB_WORKSPACE"/dist/*.tar.gz
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/.venv-sdist/bin/python" -c "from dash_downloader import DownloadManager; print(DownloadManager.__name__)"
+      - name: Export CycloneDX inventories
+        run: |
+          mkdir -p sbom
+          uv export --locked --no-dev --all-extras --format cyclonedx1.5 --output-file sbom/python.cdx.json --quiet
+          npm sbom --sbom-format=cyclonedx --package-lock-only --include=dev --include=optional --include=peer --sbom-type=library > sbom/npm.cdx.json
+      - name: Upload release SBOMs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        with:
+          name: release-sboms
+          path: sbom/*.cdx.json
+          if-no-files-found: error
+          retention-days: 1
       - name: Upload release distributions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         with:
@@ -87,9 +99,28 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  publish-sboms:
+    name: Publish release SBOMs
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # actions/download-artifact v8.0.2
+        with:
+          name: release-sboms
+          path: sbom
+      - name: Upload SBOMs to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" sbom/*.cdx.json --clobber
+
   publish:
     name: Publish release
-    needs: build
+    needs: [build, publish-sboms]
     if: startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease
     runs-on: ubuntu-24.04
     timeout-minutes: 15
