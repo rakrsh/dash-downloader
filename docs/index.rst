@@ -10,6 +10,7 @@ ASGI adapters, and a headless Dash component with browser progress and cancellat
 
 .. toctree::
    :maxdepth: 2
+   :caption: User guide
 
    installation
    quickstart
