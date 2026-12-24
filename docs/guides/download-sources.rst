@@ -98,6 +98,25 @@ Rows are serialized in slices to avoid creating one complete CSV string.
 ``chunk_rows`` must be positive. The CSV uses UTF-8 text and ``\\n`` line endings.
 An empty DataFrame is serialized with its normal column header.
 
+Custom providers
+----------------
+
+Implement :class:`dash_downloader.providers.base.StorageProvider`, register the
+instance, and use its registered name when creating a descriptor:
+
+.. code-block:: python
+
+   downloads.register_provider(my_provider)
+   descriptor = downloads.stream_from_provider(
+       my_provider.name,
+       source,
+       filename="report.bin",
+       size_bytes=known_size,
+   )
+
+The provider name is included in signed ticket claims. Each worker serving the
+ticket must register a compatible provider with access to the same source.
+
 Presigned URLs
 --------------
 

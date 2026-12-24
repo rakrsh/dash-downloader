@@ -39,3 +39,62 @@ def test_stream_download_cancel_and_repeat(dash_server: str, tmp_path: Path) -> 
             "() => document.querySelector('#status')?.textContent?.startsWith('aborted:')"
         )
         browser.close()
+
+
+def test_native_auto_and_presigned_url_downloads(dash_server: str, tmp_path: Path) -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(accept_downloads=True)
+        page.goto(dash_server)
+
+        with page.expect_download() as native_info:
+            page.get_by_role("button", name="Prepare native download").click()
+        native_download = native_info.value
+        native_path = tmp_path / native_download.suggested_filename
+        native_download.save_as(native_path)
+        assert native_download.suggested_filename == "native.bin"
+        assert native_path.read_bytes() == b"native payload"
+        page.get_by_test_id("native-status").get_by_text("completed").wait_for()
+
+        with page.expect_download() as small_auto_info:
+            page.get_by_role("button", name="Prepare small auto download").click()
+        small_auto = small_auto_info.value
+        small_path = tmp_path / small_auto.suggested_filename
+        small_auto.save_as(small_path)
+        assert small_auto.suggested_filename == "auto-8.bin"
+        assert small_path.read_bytes() == b"x" * 8
+        page.get_by_test_id("auto-status").get_by_text("completed").wait_for()
+
+        with page.expect_download() as large_auto_info:
+            page.get_by_role("button", name="Prepare large auto download").click()
+        large_auto = large_auto_info.value
+        large_path = tmp_path / large_auto.suggested_filename
+        large_auto.save_as(large_path)
+        assert large_auto.suggested_filename == "auto-128.bin"
+        assert large_path.read_bytes() == b"x" * 128
+
+        with page.expect_download() as direct_info:
+            page.get_by_role("button", name="Prepare direct download").click()
+        direct_download = direct_info.value
+        direct_path = tmp_path / direct_download.suggested_filename
+        direct_download.save_as(direct_path)
+        assert direct_download.suggested_filename == "direct.bin"
+        assert direct_path.read_bytes() == b"presigned payload"
+        page.get_by_test_id("direct-status").get_by_text("completed").wait_for()
+
+        browser.close()
+
+
+def test_stream_download_reports_http_failure(dash_server: str) -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.goto(dash_server)
+        page.get_by_role("button", name="Prepare failing download").click()
+
+        page.wait_for_function(
+            "() => document.querySelector('[data-testid=\"error-status\"]')"
+            "?.textContent?.startsWith('error:')"
+        )
+        assert "403" in (page.get_by_test_id("error-status").text_content() or "")
+        browser.close()

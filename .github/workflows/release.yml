@@ -30,63 +30,55 @@ jobs:
           }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7.1.0
         with:
-          python-version: "3.11"
+          python-version: "3.12"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # astral-sh/setup-uv v10.4.2
         with:
           version: "0.14.0"
           enable-cache: true
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # pnpm/action-setup v6.1.1
-        with:
-          version: "10.34.7"
-          run_install: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
           node-version: "22"
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          cache: npm
       - name: Install dependencies
         run: |
-          pnpm install --frozen-lockfile
-          uv sync --locked --group dev --group examples
-      - name: Build component and generated API
-        run: pnpm build
-      - name: Verify generated files are committed
-        run: >-
-          git diff --exit-code --
-          dash_file_uploader/FileUploader.py
-          dash_file_uploader/metadata.json
-          dash_file_uploader/dash_file_uploader.min.js
-          dash_file_uploader/package-info.json
+          npm ci
+          uv sync --locked --extra s3 --group dev --group docs --group examples
+      - name: Build component and run frontend checks
+        run: |
+          npm run typecheck
+          npm run build
+          git diff --exit-code -- src/dash_downloader/dash_downloader.min.js
       - name: Run release quality gates
         run: |
-          pnpm audit --audit-level low
-          pnpm test
-          pnpm lint
-          pnpm typecheck
+          npm audit --audit-level=low
+          uv run playwright install --with-deps chromium
           uv run ruff check .
           uv run ruff format --check .
-          uv run mypy
+          uv run mypy src/dash_downloader
           uv run pytest
-          uv run pip-audit
-      - name: Verify release tag and package versions
+          uv run pip-audit --skip-editable
+          uv run --group docs sphinx-build -b html -W --keep-going docs docs/_build/release
+      - name: Verify release tag matches package version
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          uv run python -c "import json, os, tomllib; version = tomllib.load(open('pyproject.toml', 'rb'))['project']['version']; tag = os.environ['RELEASE_TAG']; assert tag == f'v{version}', f'{tag} does not match v{version}'; assert json.load(open('package-info.json', encoding='utf-8'))['version'] == version"
-      - name: Build Python distributions
-        run: uv build
+          uv run python -c "import os, tomllib; version = tomllib.load(open('pyproject.toml', 'rb'))['project']['version']; tag = os.environ['RELEASE_TAG']; assert tag == f'v{version}', f'{tag} does not match v{version}'"
+      - name: Build and validate Python distributions
+        run: |
+          uv build
+          uvx twine check dist/*
       - name: Verify clean-environment wheel installation
         run: |
           uv venv .venv-check
           uv pip install --python .venv-check/bin/python dist/*.whl
           cd "$RUNNER_TEMP"
-          "$GITHUB_WORKSPACE/.venv-check/bin/python" -c "import dash_file_uploader; print(dash_file_uploader.__version__)"
+          "$GITHUB_WORKSPACE/.venv-check/bin/python" -c "from dash_downloader import DownloadManager; print(DownloadManager.__name__)"
       - name: Verify clean-environment source distribution installation
         run: |
           uv venv "$RUNNER_TEMP/.venv-sdist"
           uv pip install --python "$RUNNER_TEMP/.venv-sdist/bin/python" "$GITHUB_WORKSPACE"/dist/*.tar.gz
           cd "$RUNNER_TEMP"
-          "$RUNNER_TEMP/.venv-sdist/bin/python" -c "import dash_file_uploader; print(dash_file_uploader.__version__)"
+          "$RUNNER_TEMP/.venv-sdist/bin/python" -c "from dash_downloader import DownloadManager; print(DownloadManager.__name__)"
       - name: Upload release distributions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         with:
@@ -98,7 +90,7 @@ jobs:
   publish:
     name: Publish release
     needs: build
-    if: startsWith(github.event.release.tag_name, 'v')
+    if: startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: pypi
