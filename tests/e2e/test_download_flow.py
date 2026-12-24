@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from playwright.sync_api import sync_playwright
 
 
@@ -97,4 +98,49 @@ def test_stream_download_reports_http_failure(dash_server: str) -> None:
             "?.textContent?.startsWith('error:')"
         )
         assert "403" in (page.get_by_test_id("error-status").text_content() or "")
+        browser.close()
+
+
+def test_native_completed_only_means_download_started(dash_server: str, tmp_path: Path) -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(accept_downloads=True)
+        page.goto(dash_server)
+        with page.expect_download() as download_info:
+            page.get_by_role("button", name="Prepare delayed native download").click()
+            page.get_by_test_id("native-status").get_by_text("completed").wait_for()
+            assert page.request.post(f"{dash_server}/release-unknown").status == 204
+        path = tmp_path / "delayed.bin"
+        download_info.value.save_as(path)
+        assert path.read_bytes() == b"firstlast!"
+        browser.close()
+
+
+@pytest.mark.parametrize(
+    ("button", "expected_total"),
+    [
+        ("Prepare unknown-length download", "unknown"),
+        ("Prepare declared-length download", "10"),
+    ],
+)
+def test_stream_without_content_length(
+    dash_server: str, tmp_path: Path, button: str, expected_total: str
+) -> None:
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page(accept_downloads=True)
+        page.goto(dash_server)
+        page.get_by_role("button", name=button).click()
+        page.wait_for_function(
+            "expected => document.querySelector('[data-testid=\"unknown-status\"]')"
+            "?.textContent === `downloading:${expected}`",
+            arg=expected_total,
+            timeout=5000,
+        )
+        with page.expect_download() as download_info:
+            assert page.request.post(f"{dash_server}/release-unknown").status == 204
+        path = tmp_path / "unknown.bin"
+        download_info.value.save_as(path)
+        assert path.read_bytes() == b"firstlast!"
+        page.get_by_test_id("unknown-status").get_by_text("completed:10").wait_for()
         browser.close()
