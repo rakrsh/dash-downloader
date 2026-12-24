@@ -10,9 +10,10 @@ export interface DownloadDescriptor {
 }
 
 export interface DownloaderProps {
-  id: string;
+  id: string | Record<string, string | number | boolean>;
   download?: DownloadDescriptor | null;
   mode?: DownloadMode;
+  effective_mode?: "stream" | "native" | null;
   auto_threshold_bytes?: number;
   progress_throttle_ms?: number;
   abort_count?: number;

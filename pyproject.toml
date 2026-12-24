@@ -54,6 +54,10 @@ docs = [
 examples = [
   "dash-bootstrap-components>=2,<3",
   "dash-mantine-components>=2,<3",
+  "kaleido>=1",
+  "openpyxl>=3.1",
+  "pandas>=2.2",
+  "pyarrow>=19",
 ]
 
 [project.urls]

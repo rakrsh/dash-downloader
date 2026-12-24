@@ -65,6 +65,7 @@ def test_native_auto_and_presigned_url_downloads(dash_server: str, tmp_path: Pat
         assert small_auto.suggested_filename == "auto-8.bin"
         assert small_path.read_bytes() == b"x" * 8
         page.get_by_test_id("auto-status").get_by_text("completed").wait_for()
+        page.get_by_test_id("auto-details").get_by_text("stream:8:8:active").wait_for()
 
         with page.expect_download() as large_auto_info:
             page.get_by_role("button", name="Prepare large auto download").click()
@@ -73,6 +74,15 @@ def test_native_auto_and_presigned_url_downloads(dash_server: str, tmp_path: Pat
         large_auto.save_as(large_path)
         assert large_auto.suggested_filename == "auto-128.bin"
         assert large_path.read_bytes() == b"x" * 128
+        page.get_by_test_id("auto-details").get_by_text("native:0:None:0").wait_for()
+        with page.expect_response(
+            lambda response: (
+                "/_dash-update-component" in response.url
+                and response.request.post_data_json.get("output") == "auto-downloader.abort_count"
+            )
+        ):
+            page.get_by_role("button", name="Cancel auto download").click()
+        page.get_by_test_id("auto-status").get_by_text("completed").wait_for()
 
         with page.expect_download() as direct_info:
             page.get_by_role("button", name="Prepare direct download").click()

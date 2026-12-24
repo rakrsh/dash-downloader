@@ -66,8 +66,10 @@ export function useStreamDownloader(props: DownloaderProps): void {
   React.useEffect(() => {
     if ((props.abort_count ?? 0) !== abortCountRef.current) {
       abortCountRef.current = props.abort_count ?? 0;
-      controllerRef.current?.abort();
-      emit(setPropsRef.current, { status: "aborted", error: null });
+      if (controllerRef.current && !controllerRef.current.signal.aborted) {
+        controllerRef.current.abort();
+        emit(setPropsRef.current, { status: "aborted", error: null });
+      }
     }
   }, [props.abort_count]);
 
@@ -77,8 +79,6 @@ export function useStreamDownloader(props: DownloaderProps): void {
       return;
     }
     requestIdRef.current = descriptor.request_id;
-    const controller = new AbortController();
-    controllerRef.current = controller;
     const mode = descriptor.mode ?? props.mode ?? "auto";
     const useNative =
       mode === "native" ||
@@ -87,15 +87,21 @@ export function useStreamDownloader(props: DownloaderProps): void {
         descriptor.size_bytes > (props.auto_threshold_bytes ?? 50 * 1024 * 1024));
 
     if (useNative) {
-      emit(setPropsRef.current, { status: "downloading", error: null });
+      controllerRef.current = null;
       triggerNativeDownload(descriptor);
       emit(setPropsRef.current, {
         status: "completed",
-        progress_bytes: descriptor.size_bytes ?? 0,
+        effective_mode: "native",
+        progress_bytes: 0,
+        total_bytes: null,
+        speed_bps: 0,
+        error: null,
       });
-      return () => controller.abort();
+      return;
     }
 
+    const controller = new AbortController();
+    controllerRef.current = controller;
     let active = true;
     const progress: StreamState = {
       startedAt: performance.now(),
@@ -103,6 +109,7 @@ export function useStreamDownloader(props: DownloaderProps): void {
     };
     emit(setPropsRef.current, {
       status: "pending",
+      effective_mode: "stream",
       progress_bytes: 0,
       total_bytes: descriptor.size_bytes ?? null,
       speed_bps: 0,
@@ -125,7 +132,9 @@ export function useStreamDownloader(props: DownloaderProps): void {
         const reader = response.body?.getReader();
         if (!reader) {
           const blob = await response.blob();
+          if (!active) return;
           triggerBlobDownload([blob], descriptor.filename);
+          controllerRef.current = null;
           emit(setPropsRef.current, {
             status: "completed",
             progress_bytes: blob.size,
@@ -156,6 +165,7 @@ export function useStreamDownloader(props: DownloaderProps): void {
         }
         if (active) {
           triggerBlobDownload(chunks, descriptor.filename);
+          controllerRef.current = null;
           emit(setPropsRef.current, {
             status: "completed",
             progress_bytes: received,
@@ -165,6 +175,7 @@ export function useStreamDownloader(props: DownloaderProps): void {
         }
       } catch (error) {
         if (!active) return;
+        controllerRef.current = null;
         if (controller.signal.aborted) {
           emit(setPropsRef.current, { status: "aborted", error: null });
         } else {
@@ -179,6 +190,7 @@ export function useStreamDownloader(props: DownloaderProps): void {
     return () => {
       active = false;
       controller.abort();
+      if (controllerRef.current === controller) controllerRef.current = null;
     };
   }, [props.download?.request_id]);
 }

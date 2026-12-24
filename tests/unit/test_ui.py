@@ -12,6 +12,13 @@ def test_component_serializes_props_for_dash() -> None:
     assert props["abort_count"] == 2
 
 
+def test_component_accepts_pattern_matching_id() -> None:
+    component_id = {"type": "download", "index": "report"}
+    component = Downloader(id=component_id)
+
+    assert component.to_plotly_json()["props"]["id"] == component_id
+
+
 def test_dash_includes_and_serves_component_bundle() -> None:
     app = Dash(__name__)
     app.layout = html.Div([Downloader(id="download")])

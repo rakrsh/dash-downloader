@@ -8,12 +8,17 @@ from collections.abc import Iterator
 import pytest
 from dash import Dash, Input, Output, State, ctx, dcc, html
 from flask import Response, request
-from werkzeug.serving import make_server
+from werkzeug.serving import WSGIRequestHandler, make_server
 
 from dash_downloader import Downloader, DownloaderConfig, DownloadManager, signed_url_download
 from dash_downloader.adapters.flask import create_blueprint
 
 CHUNK_SIZE = 64 * 1024
+
+
+class QuietRequestHandler(WSGIRequestHandler):
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        pass
 
 
 @pytest.fixture(scope="session")
@@ -32,6 +37,7 @@ def dash_server() -> Iterator[str]:
             html.Button("Prepare delayed native download", id="native-delayed-start"),
             html.Button("Prepare small auto download", id="auto-small"),
             html.Button("Prepare large auto download", id="auto-large"),
+            html.Button("Cancel auto download", id="auto-cancel"),
             html.Button("Prepare direct download", id="direct-start"),
             html.Button("Prepare failing download", id="error-start"),
             html.Button("Prepare unknown-length download", id="unknown-start"),
@@ -50,6 +56,7 @@ def dash_server() -> Iterator[str]:
             html.Div(id="status", **{"data-testid": "status"}),
             html.Div(id="native-status", **{"data-testid": "native-status"}),
             html.Div(id="auto-status", **{"data-testid": "auto-status"}),
+            html.Div(id="auto-details", **{"data-testid": "auto-details"}),
             html.Div(id="direct-status", **{"data-testid": "direct-status"}),
             html.Div(id="error-status", **{"data-testid": "error-status"}),
             html.Div(id="unknown-status", **{"data-testid": "unknown-status"}),
@@ -120,6 +127,15 @@ def dash_server() -> Iterator[str]:
             filename=f"auto-{size}.bin",
             size_bytes=size,
         )
+
+    @app.callback(
+        Output("auto-downloader", "abort_count"),
+        Input("auto-cancel", "n_clicks"),
+        State("auto-downloader", "abort_count"),
+        prevent_initial_call=True,
+    )
+    def cancel_auto_download(_: int, count: int | None) -> int:
+        return (count or 0) + 1
 
     @app.server.get("/direct-download")
     def direct_download() -> Response:
@@ -202,6 +218,18 @@ def dash_server() -> Iterator[str]:
         return status or "idle"
 
     @app.callback(
+        Output("auto-details", "children"),
+        Input("auto-downloader", "effective_mode"),
+        Input("auto-downloader", "progress_bytes"),
+        Input("auto-downloader", "total_bytes"),
+        Input("auto-downloader", "speed_bps"),
+    )
+    def render_auto_details(
+        mode: str | None, progress: int | None, total: int | None, speed: float | None
+    ) -> str:
+        return f"{mode}:{progress}:{total}:{speed if speed == 0 else 'active'}"
+
+    @app.callback(
         Output("direct-status", "children"),
         Input("direct-downloader", "status"),
     )
@@ -224,7 +252,9 @@ def dash_server() -> Iterator[str]:
     def render_unknown_status(status: str | None, total: int | None) -> str:
         return f"{status or 'idle'}:{total if total is not None else 'unknown'}"
 
-    server = make_server("127.0.0.1", 0, app.server, threaded=True)
+    server = make_server(
+        "127.0.0.1", 0, app.server, threaded=True, request_handler=QuietRequestHandler
+    )
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
