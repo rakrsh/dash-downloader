@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 680" role="img" aria-labelledby="title desc">
+  <title id="title">Signed download and byte-range request flow</title>
+  <desc id="desc">The adapter verifies the HMAC ticket and expiry before accessing a provider. A full request returns 200. A single valid local file byte range returns 206 and Content-Range. Invalid or multiple ranges return 416. Generated streams do not support ranges.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11Z" fill="#54718c"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #17324f; }
+      .title { font-size: 31px; font-weight: 700; }
+      .heading { font-size: 21px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 15px; }
+      .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 15px; }
+    </style>
+  </defs>
+  <rect width="1440" height="680" rx="20" fill="#f7fafc"/>
+  <text x="55" y="60" class="title">Ticket verification happens before file access</text>
+  <text x="55" y="91" class="body" fill="#52677d">Range requests are supported for local files only.</text>
+
+  <rect x="58" y="146" width="255" height="130" rx="16" fill="#fff" stroke="#bfd3e4" stroke-width="2"/>
+  <text x="86" y="184" class="heading">Browser request</text>
+  <text x="86" y="219" class="mono">GET /&lt;ticket&gt;</text>
+  <text x="86" y="249" class="mono">Range: bytes=100-199</text>
+
+  <rect x="414" y="146" width="280" height="130" rx="16" fill="#edf8f7" stroke="#a9d8d3" stroke-width="2"/>
+  <text x="444" y="184" class="heading">Adapter checks</text>
+  <text x="444" y="219" class="body">HMAC signature</text>
+  <text x="444" y="249" class="body">Expiry · provider key</text>
+
+  <rect x="797" y="146" width="260" height="130" rx="16" fill="#fff" stroke="#bfd3e4" stroke-width="2"/>
+  <text x="828" y="184" class="heading">Provider resolves</text>
+  <text x="828" y="219" class="body">Confined local path</text>
+  <text x="828" y="249" class="body">Known file length</text>
+
+  <rect x="1160" y="146" width="222" height="130" rx="16" fill="#fff" stroke="#bfd3e4" stroke-width="2"/>
+  <text x="1190" y="184" class="heading">HTTP response</text>
+  <text x="1190" y="219" class="body">Selected status</text>
+  <text x="1190" y="249" class="body">Safe headers</text>
+
+  <path d="M315 211h86M696 211h91M1059 211h91" fill="none" stroke="#54718c" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <rect x="58" y="345" width="1324" height="250" rx="18" fill="#fff" stroke="#d8e2eb" stroke-width="2"/>
+  <text x="88" y="390" class="heading">Local-file response outcomes</text>
+  <path d="M497 415v142M936 415v142" stroke="#e1e9ef" stroke-width="2"/>
+
+  <text x="92" y="443" class="body" font-weight="700">Full response</text>
+  <text x="92" y="478" class="mono">No Range header</text>
+  <rect x="92" y="500" width="350" height="57" rx="10" fill="#edf3f8"/>
+  <text x="113" y="536" class="body">200 OK · complete file bytes</text>
+
+  <text x="532" y="443" class="body" font-weight="700">Valid single range</text>
+  <text x="532" y="478" class="mono">bytes=100-199</text>
+  <rect x="532" y="500" width="350" height="57" rx="10" fill="#e7f5f3"/>
+  <text x="551" y="526" class="small">206 Partial Content</text>
+  <text x="551" y="547" class="small">Content-Range: bytes 100-199/N</text>
+
+  <text x="973" y="443" class="body" font-weight="700">Invalid / unsupported range</text>
+  <text x="973" y="478" class="mono">bytes=100-199,300-399</text>
+  <rect x="973" y="500" width="375" height="57" rx="10" fill="#fff0ed"/>
+  <text x="995" y="536" class="body">416 Range Not Satisfiable</text>
+
+  <text x="88" y="630" class="small" fill="#52677d">Generated streams do not implement Range; omit the header to retrieve the whole stream.</text>
+</svg>

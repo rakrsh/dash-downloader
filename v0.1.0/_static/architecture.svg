@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 650" role="img" aria-labelledby="title desc">
+  <title id="title">dash-downloader architecture</title>
+  <desc id="desc">Dash callbacks return a small signed descriptor to the browser. The browser requests the download endpoint, which verifies the ticket and streams bytes from a storage provider. File bytes do not pass through the Dash callback.</desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11Z" fill="#245b8f"/>
+    </marker>
+    <marker id="arrow-teal" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11Z" fill="#11847f"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #17324f; }
+      .title { font-size: 34px; font-weight: 700; }
+      .heading { font-size: 21px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; }
+    </style>
+  </defs>
+  <rect width="1440" height="650" rx="20" fill="#f7fafc"/>
+  <text x="54" y="58" class="title">A small control message, a direct data stream</text>
+  <text x="54" y="89" class="body" fill="#52677d">The callback prepares authorization; the browser downloads bytes from the adapter.</text>
+
+  <g>
+    <rect x="55" y="145" width="270" height="185" rx="16" fill="#fff" stroke="#bfd3e4" stroke-width="2"/>
+    <rect x="55" y="145" width="270" height="48" rx="16" fill="#245b8f"/>
+    <path d="M55 177h270v16H55z" fill="#245b8f"/>
+    <text x="78" y="176" class="heading" fill="#fff">1 · Dash callback</text>
+    <rect x="82" y="220" width="216" height="72" rx="10" fill="#edf4fa"/>
+    <text x="101" y="250" class="body">Creates descriptor</text>
+    <text x="101" y="275" class="small">No file bytes in callback JSON</text>
+
+    <rect x="390" y="145" width="270" height="185" rx="16" fill="#fff" stroke="#a9d8d3" stroke-width="2"/>
+    <rect x="390" y="145" width="270" height="48" rx="16" fill="#11847f"/>
+    <path d="M390 177h270v16H390z" fill="#11847f"/>
+    <text x="413" y="176" class="heading" fill="#fff">2 · Signed descriptor</text>
+    <rect x="416" y="211" width="218" height="85" rx="10" fill="#edf8f7" stroke="#d0e9e6"/>
+    <text x="433" y="237" class="small" font-family="monospace">url · filename</text>
+    <text x="433" y="260" class="small" font-family="monospace">request_id · size</text>
+    <text x="433" y="283" class="small">HMAC ticket · expiry</text>
+
+    <rect x="725" y="145" width="270" height="185" rx="16" fill="#fff" stroke="#bfd3e4" stroke-width="2"/>
+    <rect x="725" y="145" width="270" height="48" rx="16" fill="#245b8f"/>
+    <path d="M725 177h270v16H725z" fill="#245b8f"/>
+    <text x="748" y="176" class="heading" fill="#fff">3 · Browser component</text>
+    <text x="754" y="230" class="body">Starts a new request</text>
+    <rect x="754" y="250" width="208" height="18" rx="9" fill="#dbe7f0"/>
+    <rect x="754" y="250" width="132" height="18" rx="9" fill="#19a49b"/>
+    <text x="754" y="293" class="small">Progress · cancel · save</text>
+
+    <rect x="1060" y="145" width="325" height="185" rx="16" fill="#fff" stroke="#f1c4b8" stroke-width="2"/>
+    <rect x="1060" y="145" width="325" height="48" rx="16" fill="#bd5b49"/>
+    <path d="M1060 177h325v16h-325z" fill="#bd5b49"/>
+    <text x="1083" y="176" class="heading" fill="#fff">4 · Adapter + provider</text>
+    <text x="1087" y="230" class="body">Verify ticket and expiry</text>
+    <text x="1087" y="258" class="body">Resolve authorized content</text>
+    <text x="1087" y="286" class="small">Flask / ASGI · local / generated</text>
+  </g>
+
+  <path d="M325 236h58" fill="none" stroke="#11847f" stroke-width="4" marker-end="url(#arrow-teal)"/>
+  <path d="M660 236h58" fill="none" stroke="#11847f" stroke-width="4" marker-end="url(#arrow-teal)"/>
+  <text x="334" y="220" class="small" fill="#11847f">descriptor</text>
+  <text x="669" y="220" class="small" fill="#11847f">small JSON</text>
+
+  <rect x="55" y="405" width="1330" height="175" rx="18" fill="#eaf1f7" stroke="#c5d5e3" stroke-width="2"/>
+  <text x="82" y="445" class="heading">Data plane · streamed response bytes</text>
+  <rect x="91" y="474" width="225" height="70" rx="12" fill="#fff" stroke="#bfd3e4" stroke-width="2"/>
+  <text x="117" y="504" class="body" font-weight="700">Storage source</text>
+  <text x="117" y="528" class="small">File · iterator · object URL</text>
+  <rect x="602" y="474" width="245" height="70" rx="12" fill="#fff" stroke="#bfd3e4" stroke-width="2"/>
+  <text x="633" y="504" class="body" font-weight="700">HTTP adapter</text>
+  <text x="633" y="528" class="small">Headers · optional Range</text>
+  <rect x="1092" y="474" width="235" height="70" rx="12" fill="#fff" stroke="#bfd3e4" stroke-width="2"/>
+  <text x="1124" y="504" class="body" font-weight="700">Browser / disk</text>
+  <text x="1124" y="528" class="small">Fetch stream or native save</text>
+  <path d="M323 509h264" fill="none" stroke="#245b8f" stroke-width="6" marker-end="url(#arrow-blue)"/>
+  <path d="M855 509h218" fill="none" stroke="#245b8f" stroke-width="6" marker-end="url(#arrow-blue)"/>
+  <text x="382" y="492" class="small" fill="#245b8f">bytes</text>
+  <text x="918" y="492" class="small" fill="#245b8f">bytes</text>
+  <text x="382" y="566" class="small" fill="#52677d">Large payload bypasses the callback channel entirely.</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" role="img" aria-labelledby="title desc">
+  <title id="title">Example download status panel</title>
+  <desc id="desc">An illustrative app-owned download panel with one downloading report, one completed archive, and one expired export. The Downloader component itself has no visible chrome.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #17324f; }
+      .title { font-size: 32px; font-weight: 700; }
+      .name { font-size: 24px; font-weight: 700; }
+      .label { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
+      .body { font-size: 18px; }
+      .small { font-size: 15px; }
+    </style>
+  </defs>
+  <rect width="1440" height="720" rx="20" fill="#f7fafc"/>
+  <rect x="45" y="42" width="1350" height="634" rx="20" fill="#fff" stroke="#d8e2eb" stroke-width="2"/>
+  <path d="M46 142h1348" stroke="#e1e9ef" stroke-width="2"/>
+  <text x="95" y="108" class="title">Downloads · app-owned status UI</text>
+  <text x="1120" y="105" class="small" fill="#52677d">aria-live="polite"</text>
+  <circle cx="1087" cy="99" r="13" fill="#e8f4f3" stroke="#11847f" stroke-width="2"/>
+  <path d="M1080 99h14M1087 92v14" stroke="#11847f" stroke-width="2"/>
+
+  <g>
+    <circle cx="115" cy="233" r="31" fill="#e5f5f4"/>
+    <path d="M115 214v31m-12-11 12 12 12-12" fill="none" stroke="#11847f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="171" y="222" class="name">report.csv</text>
+    <rect x="405" y="193" width="156" height="34" rx="17" fill="#dff3f1"/>
+    <text x="425" y="216" class="label" fill="#08746f">DOWNLOADING</text>
+    <rect x="171" y="247" width="780" height="18" rx="9" fill="#e4ebf1"/>
+    <rect x="171" y="247" width="530" height="18" rx="9" fill="#16a198"/>
+    <text x="171" y="300" class="body">68%</text>
+    <text x="292" y="300" class="body">34 / 50 MB</text>
+    <text x="488" y="300" class="body">8.2 MB/s</text>
+    <rect x="1111" y="210" width="190" height="52" rx="10" fill="#fff" stroke="#245b8f" stroke-width="2"/>
+    <text x="1168" y="243" class="body" fill="#245b8f">Cancel</text>
+    <path d="M90 335h1260" stroke="#e1e9ef" stroke-width="2"/>
+  </g>
+
+  <g>
+    <circle cx="115" cy="416" r="31" fill="#e2f5eb"/>
+    <path d="m101 416 10 10 19-21" fill="none" stroke="#15905c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="171" y="425" class="name">archive.zip</text>
+    <rect x="405" y="395" width="139" height="34" rx="17" fill="#e2f5eb"/>
+    <text x="427" y="418" class="label" fill="#14744d">COMPLETED</text>
+    <text x="171" y="460" class="small" fill="#52677d">Saved successfully</text>
+    <rect x="1038" y="390" width="263" height="54" rx="10" fill="#245b8f"/>
+    <text x="1073" y="424" class="body" fill="#fff">Download again</text>
+    <path d="M90 490h1260" stroke="#e1e9ef" stroke-width="2"/>
+  </g>
+
+  <g>
+    <circle cx="115" cy="567" r="31" fill="#fff0ed"/>
+    <path d="M115 548v22m0 8v1" stroke="#c4483b" stroke-width="5" stroke-linecap="round"/>
+    <text x="171" y="575" class="name">export.csv</text>
+    <rect x="405" y="545" width="91" height="34" rx="17" fill="#ffebe8"/>
+    <text x="427" y="568" class="label" fill="#a9382e">ERROR</text>
+    <text x="171" y="614" class="body" fill="#52677d">HTTP 410 · ticket expired</text>
+    <text x="1077" y="574" class="body" fill="#087e9d">Regenerate link</text>
+  </g>
+
+  <text x="80" y="653" class="small" fill="#52677d">Illustrative UI only: Downloader is headless; your app renders and styles these states.</text>
+</svg>

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+  <title id="title">Download transfer modes</title>
+  <desc id="desc">Stream mode reads chunks, reports progress, supports abort, and assembles a temporary Blob. Native mode lets the browser save directly and does not report completion. Auto mode streams unknown or small files and uses native mode for files larger than its threshold.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11Z" fill="#54718c"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; fill: #17324f; }
+      .title { font-size: 31px; font-weight: 700; }
+      .heading { font-size: 21px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; }
+      .step { font-size: 15px; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1440" height="760" rx="20" fill="#f7fafc"/>
+  <text x="50" y="58" class="title">Choose how the browser receives the file</text>
+
+  <g>
+    <rect x="48" y="95" width="424" height="610" rx="18" fill="#fff" stroke="#b9dcd8" stroke-width="2"/>
+    <path d="M49 113a18 18 0 0 1 18-18h388a18 18 0 0 1 18 18v55H49z" fill="#11847f"/>
+    <text x="80" y="143" class="heading" fill="#fff">STREAM</text>
+    <text x="80" y="207" class="step">1 · Fetch response chunks</text>
+    <g fill="#159e97">
+      <rect x="80" y="226" width="36" height="24" rx="5"/><rect x="124" y="226" width="36" height="24" rx="5"/>
+      <rect x="168" y="226" width="36" height="24" rx="5"/><rect x="212" y="226" width="36" height="24" rx="5"/>
+      <rect x="256" y="226" width="36" height="24" rx="5"/><rect x="300" y="226" width="36" height="24" rx="5"/>
+    </g>
+    <path d="M208 263v36" stroke="#54718c" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="80" y="331" class="step">2 · Report progress / allow abort</text>
+    <rect x="80" y="350" width="350" height="16" rx="8" fill="#e2eaf0"/>
+    <rect x="80" y="350" width="224" height="16" rx="8" fill="#159e97"/>
+    <text x="80" y="394" class="small">Bytes, total, speed, and status props</text>
+    <path d="M208 411v35" stroke="#54718c" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="80" y="478" class="step">3 · Assemble Blob and save</text>
+    <rect x="80" y="498" width="350" height="74" rx="12" fill="#edf7f6"/>
+    <text x="105" y="528" class="body">Progress visible · cancellable</text>
+    <text x="105" y="553" class="small">Response buffered in browser memory</text>
+    <text x="80" y="633" class="small" fill="#08746f">Best when live progress is useful.</text>
+  </g>
+
+  <g>
+    <rect x="508" y="95" width="424" height="610" rx="18" fill="#fff" stroke="#c4d2df" stroke-width="2"/>
+    <path d="M509 113a18 18 0 0 1 18-18h388a18 18 0 0 1 18 18v55H509z" fill="#245b8f"/>
+    <text x="540" y="143" class="heading" fill="#fff">NATIVE</text>
+    <text x="540" y="207" class="step">1 · Trigger browser download</text>
+    <rect x="560" y="232" width="315" height="130" rx="14" fill="#f2f6f9" stroke="#cbd9e4" stroke-width="2"/>
+    <path d="M718 258v52m-20-20 20 20 20-20" fill="none" stroke="#245b8f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M685 326h66" stroke="#245b8f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M718 378v50" stroke="#54718c" stroke-width="3" marker-end="url(#arrow)"/>
+    <rect x="560" y="449" width="315" height="84" rx="12" fill="#edf3f8"/>
+    <text x="586" y="483" class="body">Browser-managed save to disk</text>
+    <text x="586" y="510" class="small">No JS Blob buffer</text>
+    <text x="540" y="579" class="step">Trade-off</text>
+    <text x="540" y="610" class="small">Page cannot observe byte progress</text>
+    <text x="540" y="635" class="small">or reliably detect save completion.</text>
+  </g>
+
+  <g>
+    <rect x="968" y="95" width="424" height="610" rx="18" fill="#fff" stroke="#d7c7e9" stroke-width="2"/>
+    <path d="M969 113a18 18 0 0 1 18-18h388a18 18 0 0 1 18 18v55H969z" fill="#66528d"/>
+    <text x="1000" y="143" class="heading" fill="#fff">AUTO</text>
+    <text x="1000" y="207" class="step">1 · Check descriptor size</text>
+    <rect x="1036" y="226" width="288" height="68" rx="12" fill="#f4f0f8" stroke="#d7c7e9" stroke-width="2"/>
+    <text x="1080" y="268" class="body">Known and above limit?</text>
+    <path d="M1180 300v31M1180 331h-104v24M1180 331h104v24" fill="none" stroke="#54718c" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="1020" y="382" class="small" fill="#08746f">No: unknown or small</text>
+    <text x="1220" y="382" class="small" fill="#a9382e">Yes: large</text>
+    <rect x="1000" y="403" width="170" height="76" rx="12" fill="#e7f5f3"/>
+    <text x="1050" y="435" class="step" fill="#08746f">STREAM</text>
+    <text x="1023" y="461" class="small">progress + cancel</text>
+    <rect x="1190" y="403" width="170" height="76" rx="12" fill="#fff0ed"/>
+    <text x="1240" y="435" class="step" fill="#a9382e">NATIVE</text>
+    <text x="1212" y="461" class="small">browser-managed</text>
+    <text x="1000" y="536" class="step">Default threshold: 50 MiB</text>
+    <text x="1000" y="570" class="small">Override with auto_threshold_bytes.</text>
+    <text x="1000" y="625" class="small">Descriptor may set a per-download mode.</text>
+  </g>
+</svg>
