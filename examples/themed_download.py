@@ -1,4 +1,8 @@
-"""Run with: uv run --group examples python examples/themed_download.py dbc|dmc|ddk."""
+"""Run with: uv run --group examples python examples/themed_download.py dbc|dmc|ddk.
+
+Set DASH_DOWNLOADER_SECRET to a secret of at least 32 bytes before starting.
+See docs/guides/ui-integrations.rst for PowerShell and shell setup commands.
+"""
 
 from __future__ import annotations
 

@@ -16,6 +16,7 @@ class Downloader(Component):
         "id",
         "download",
         "mode",
+        "effective_mode",
         "auto_threshold_bytes",
         "progress_throttle_ms",
         "abort_count",
@@ -29,7 +30,7 @@ class Downloader(Component):
 
     def __init__(
         self,
-        id: str,
+        id: str | dict[str, str | int | float | bool],
         download: dict[str, Any] | None = None,
         mode: str = "auto",
         auto_threshold_bytes: int = 50 * 1024 * 1024,
@@ -40,6 +41,7 @@ class Downloader(Component):
         total_bytes: int | None = None,
         speed_bps: float | None = None,
         error: str | None = None,
+        effective_mode: str | None = None,
         **kwargs: Any,
     ) -> None:
         if mode not in {"auto", "stream", "native"}:
@@ -52,6 +54,7 @@ class Downloader(Component):
             id=id,
             download=download,
             mode=mode,
+            effective_mode=effective_mode,
             auto_threshold_bytes=auto_threshold_bytes,
             progress_throttle_ms=progress_throttle_ms,
             abort_count=abort_count,

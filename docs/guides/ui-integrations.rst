@@ -7,7 +7,22 @@ Dash callbacks, so the same download logic can be composed with different UI
 libraries without making any of them a runtime dependency.
 
 The repository includes a two-step export example for Dash Bootstrap Components
-(DBC), Dash Mantine Components (DMC), and Dash Design Kit (DDK):
+(DBC), Dash Mantine Components (DMC), and Dash Design Kit (DDK). For a local
+demo, create a secret in the current terminal before starting the app:
+
+PowerShell:
+
+.. code-block:: powershell
+
+   $env:DASH_DOWNLOADER_SECRET = python -c "import secrets; print(secrets.token_urlsafe(48))"
+
+POSIX shell:
+
+.. code-block:: sh
+
+   export DASH_DOWNLOADER_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+
+Then run the example:
 
 .. code-block:: console
 
@@ -15,8 +30,9 @@ The repository includes a two-step export example for Dash Bootstrap Components
    uv run --group examples python examples/themed_download.py dbc
    uv run --group examples python examples/themed_download.py dmc
 
-Set ``DASH_DOWNLOADER_SECRET`` to a persistent secret of at least 32 bytes before
-starting the app, as described in :doc:`../quickstart`. The example's
+The generated secret lasts only for the current terminal session. For real
+deployments, use a persistent secret of at least 32 bytes from a secret manager,
+as described in :doc:`../quickstart`. The example's
 ``create_app`` function accepts a manager, which registers its Flask blueprint.
 It uses a small repeatable, in-memory sample report; real applications should
 authorize descriptor creation and use an appropriate provider.
@@ -76,3 +92,45 @@ memory-efficient. Generator sources are process-local; see
 The example's standalone server disables Werkzeug's normal access log to avoid
 logging ticket paths. Configure application servers, proxies, and observability
 separately so bearer URLs and secrets are not logged.
+
+Comprehensive export example
+----------------------------
+
+``examples/download_app.py`` demonstrates filtered CSV, Excel, JSON and ZIP
+exports, local files, PNG images, pattern-matching IDs, and a shared downloader:
+
+.. code-block:: console
+
+   uv sync --locked --group examples
+   uv run --group examples python examples/download_app.py
+
+Set ``DASH_DOWNLOADER_SECRET`` as shown above before starting. PNG export also
+requires Chrome or Chromium available to Kaleido. If needed, install Chrome with
+``uv run --group examples plotly_get_chrome``; see
+`Plotly's static image export documentation <https://plotly.com/python/static-image-export/>`_.
+Excel, ZIP and PNG data are prepared in memory in this demo, while CSV is
+generated in chunks. Generated sources are process-local and intended for this
+single-process example; use shared storage for multi-worker deployments.
+
+Large-file example
+------------------
+
+``examples/large_download_app.py`` demonstrates chunked CSV and gzip, Parquet,
+and background ZIP generation:
+
+.. code-block:: console
+
+   uv run --group examples python examples/large_download_app.py
+
+Set ``DASH_DOWNLOADER_SECRET`` as shown above. The example offers a choice between
+browser-managed downloads and live progress. Browser-managed (native) mode is
+the default and does not buffer the whole file in a page-owned Blob; it cannot
+report byte progress, HTTP errors, cancellation, or completed saves. Live
+progress uses stream mode, which can cancel and show received bytes but buffers
+the entire file in browser memory. Changing the choice affects the next
+download, not one already in progress.
+Parquet and ZIP files use temporary disk space and remain until the app exits.
+Jobs and generator sources are process-local; this demo requires one process.
+It does not authenticate users or enforce job ownership. Use shared storage, a
+durable job system, authorization, and an application-controlled cleanup policy
+for production.

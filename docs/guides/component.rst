@@ -77,7 +77,8 @@ Props
      - Description
    * - ``id``
      - Input
-     - Required Dash component identifier.
+     - Required Dash component identifier, either a string or a
+       pattern-matching ID dictionary.
    * - ``download``
      - Input
      - Descriptor with ``url``, ``filename``, unique ``request_id``, optional
@@ -85,6 +86,10 @@ Props
    * - ``mode``
      - Input
      - Default transfer mode: ``auto``, ``stream``, or ``native``.
+   * - ``effective_mode``
+     - Output
+     - The mode selected for the current request, ``stream`` or ``native``.
+       This reflects descriptor overrides and automatic mode selection.
    * - ``auto_threshold_bytes``
      - Input
      - Maximum known size streamed in ``auto`` mode. Defaults to 52,428,800.
@@ -100,10 +105,12 @@ Props
        or ``error``.
    * - ``progress_bytes``
      - Output
-     - Bytes received by the streaming component so far.
+     - Bytes received by the streaming component so far. Native mode reports
+       zero because its transfer cannot be observed.
    * - ``total_bytes``
      - Output
-     - Known total size, or ``None`` if it is unknown.
+     - Known streaming total size, or ``None`` if it is unknown or native mode
+       is active.
    * - ``speed_bps``
      - Output
      - Approximate average bytes per second for streaming mode.
@@ -125,6 +132,8 @@ retry client errors.
 
 Native mode reports that a download was triggered as ``completed`` immediately;
 it does not indicate that the transfer or save operation has actually finished.
+It cannot report HTTP errors after handoff. Use ``effective_mode`` to present
+this as a browser handoff, rather than a completed transfer.
 
 Progress UI example
 -------------------
@@ -144,16 +153,21 @@ Bind component outputs to a status label and progress element:
    @app.callback(
        Output("download-status", "children"),
        Input("download", "status"),
+       Input("download", "effective_mode"),
        Input("download", "progress_bytes"),
        Input("download", "total_bytes"),
        Input("download", "speed_bps"),
        Input("download", "error"),
    )
-   def show_download(status, received, total, speed, error):
+   def show_download(status, mode, received, total, speed, error):
        if status == "error":
            return error or "Download failed"
+       if mode == "native" and status == "completed":
+           return "Handed off to your browser; check its downloads for progress."
+       if mode == "stream" and status == "completed":
+           return "Ready; your browser was asked to save the file."
        if status == "downloading" and total:
-           return f"{received / total:.0%} at {speed / 1_000_000:.1f} MB/s"
+           return f"{(received or 0) / total:.0%} at {(speed or 0) / 1_000_000:.1f} MB/s"
        return status or "Ready"
 
 Update the progress element's ``value`` separately if you want a determinate
