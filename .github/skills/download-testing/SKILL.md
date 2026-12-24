@@ -24,7 +24,10 @@ description: Test download sources, HTTP adapters, and browser behavior. Use whe
 - For browser changes, use the local `dash_server` fixture and Playwright's
   `expect_download` and explicit state waits. Cover mode selection, progress,
   abort, repeat requests, or errors only as relevant to the change. Native
-  `completed` means the browser was triggered, not that saving finished.
+  `completed` means the browser was triggered, not that saving finished. Verify
+  `effective_mode` distinguishes native handoff from streamed transfer, and test
+  preparation, live byte feedback, cancellation, and HTTP failures in examples
+  that expose those states.
 - Avoid external services, fixed ports, arbitrary sleeps, and tests that only
   mirror implementation details. Use `tmp_path` and injected clients as needed.
 

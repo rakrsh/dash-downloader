@@ -39,9 +39,9 @@ pip install dash-downloader
 ```
 
 For development, install the JavaScript toolchain with `npm ci` and the Python
-development dependencies with `uv sync --group dev`. The development group includes
-Playwright for browser tests. Install documentation dependencies with
-`uv sync --group docs`.
+development dependencies with `uv sync --locked --group dev --group examples`.
+The development and examples groups include Playwright and sample UI dependencies.
+Install documentation dependencies with `uv sync --locked --group docs`.
 
 ## Documentation
 
@@ -55,6 +55,9 @@ uv run --group docs sphinx-build -b html -W --keep-going docs docs/_build/html
 Open `docs/_build/html/index.html` to browse the generated site. The guide covers
 installation, Dash setup, download sources, component status and cancellation,
 Flask/ASGI adapters, security, deployment, and the Python API.
+
+The development documentation displays the version as `dev`. Tagged stable
+documentation displays its semantic package version, such as `v0.1.0`.
 
 The published site contains a development edition from `main` and separate
 editions for stable semantic-version tags. To build all versions locally, fetch
@@ -131,6 +134,8 @@ be `stream`, `native`, or `auto`. `auto` streams when the size is unknown or at 
 `auto_threshold_bytes`, and uses a native browser download for larger files.
 In native mode `completed` means the browser download was triggered; the browser
 does not expose transfer completion to the page for ordinary native downloads.
+Use `effective_mode` to tell stream feedback from native browser handoff in the
+app-owned status UI.
 For customizable DBC, DMC, and DDK layouts, see
 [UI integrations and migration](docs/guides/ui-integrations.rst). The DDK example
 requires a licensed installation and has not been verified in public CI.
@@ -190,5 +195,5 @@ Compare the streaming endpoint with Dash's base64 helper using
 `uv run python benchmarks/bench_vs_dcc_download.py --size-mb 64`.
 
 See the [Sphinx documentation](docs/index.rst) for detailed usage and API
-reference, and [implementation-plan.md](implementation-plan.md) for the
-architecture and release roadmap.
+reference. The repository includes [development and release checks](docs/development.rst),
+plus release and testing guidance for contributors.

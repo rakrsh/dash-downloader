@@ -27,7 +27,7 @@ def write_site_metadata() -> None:
     ]
     releases.sort(key=_release_key, reverse=True)
     versions = [
-        {"version": "dev", "title": "Development (main)"},
+        {"version": "dev", "title": "dev"},
         *[{"version": version, "title": version} for version in releases],
     ]
     (OUTPUT_DIR / "versions.json").write_text(

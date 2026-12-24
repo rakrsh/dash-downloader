@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dash-downloader"
-version = "0.1.dev0"
+version = "0.1.0"
 description = "Secure streaming downloads for Dash and Python web applications"
 readme = "README.md"
 requires-python = ">=3.10,<4"
@@ -12,7 +12,7 @@ license = { file = "LICENSE" }
 authors = [{ name = "Ravi Sharma" }]
 keywords = ["dash", "download", "streaming"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Framework :: Dash",
   "Framework :: Flask",
   "Intended Audience :: Developers",
