@@ -131,6 +131,9 @@ be `stream`, `native`, or `auto`. `auto` streams when the size is unknown or at 
 `auto_threshold_bytes`, and uses a native browser download for larger files.
 In native mode `completed` means the browser download was triggered; the browser
 does not expose transfer completion to the page for ordinary native downloads.
+For customizable DBC, DMC, and DDK layouts, see
+[UI integrations and migration](docs/guides/ui-integrations.rst). The DDK example
+requires a licensed installation and has not been verified in public CI.
 
 ## ASGI
 
@@ -177,8 +180,9 @@ uv run mypy src/dash_downloader
 npm ci
 npm run typecheck
 npm run build
-uv run playwright install chromium
-uv run pytest tests/e2e
+uv sync --locked --group dev --group examples
+uv run --group examples playwright install chromium
+uv run --group examples pytest tests/e2e
 uv build
 ```
 

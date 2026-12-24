@@ -48,6 +48,9 @@ jobs:
           if ! git show-ref --verify --quiet refs/heads/main; then
             git branch main origin/main
           fi
+      - name: Use the pull request revision as the development ref
+        if: github.event_name == 'pull_request'
+        run: git branch -f main HEAD
       - name: Install documentation dependencies
         run: uv sync --locked --group docs
       - name: Classify release tag
@@ -64,7 +67,6 @@ jobs:
         run: uv run --locked --group docs sphinx-build -W --keep-going -b html docs docs/_build/versioned
       - name: Build all documentation versions
         if: >-
-          github.event_name != 'pull_request' &&
           !(github.event_name == 'workflow_dispatch' &&
             github.ref != 'refs/heads/main')
         run: uv run --locked --group docs python scripts/build_versioned_docs.py

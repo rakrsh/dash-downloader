@@ -55,7 +55,7 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
           uv run mypy src/dash_downloader
-          uv run pytest
+          uv run --group examples pytest
           uv run pip-audit --skip-editable
           uv run --group docs sphinx-build -b html -W --keep-going docs docs/_build/release
       - name: Verify release tag matches package version

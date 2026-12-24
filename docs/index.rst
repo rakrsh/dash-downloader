@@ -16,6 +16,7 @@ ASGI adapters, and a headless Dash component with browser progress and cancellat
    quickstart
    guides/download-sources
    guides/component
+   guides/ui-integrations
    guides/adapters
    guides/security
    guides/deployment
@@ -62,6 +63,7 @@ Contents
 * :doc:`installation` covers installation and optional dependencies.
 * :doc:`guides/download-sources` explains local files, generated streams, and CSV.
 * :doc:`guides/component` describes component properties and status reporting.
+* :doc:`guides/ui-integrations` covers UI libraries and migration from Dash downloads.
 * :doc:`guides/security` covers ticket handling and trust boundaries.
 * :doc:`reference/api` lists the public Python API.
 

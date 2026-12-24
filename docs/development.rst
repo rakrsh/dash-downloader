@@ -8,7 +8,7 @@ The project uses ``uv`` for Python dependencies and npm for the TypeScript bundl
 
 .. code-block:: console
 
-   uv sync --group dev --group docs
+   uv sync --group dev --group docs --group examples
    npm ci
 
 Build the browser bundle before testing Dash pages:
@@ -27,8 +27,8 @@ Checks
    uv run ruff format --check .
    uv run mypy src/dash_downloader
    uv run pytest tests/unit tests/integration
-   uv run playwright install chromium
-   uv run pytest tests/e2e
+   uv run --group examples playwright install chromium
+   uv run --group examples pytest tests/e2e
    uv run --group docs sphinx-build -b html -W --keep-going docs docs/_build/html
    uv build
 
@@ -38,6 +38,12 @@ DataFrame CSV output, custom providers, the S3 URL helper, response headers, and
 Flask/ASGI status and streaming behavior. Browser tests exercise stream, native,
 and automatic transfer modes, direct signed URLs, progress, cancellation,
 repeatability, and HTTP failure reporting.
+
+The themed UI browser tests also require the examples group. Install it with
+``uv sync --locked --group dev --group examples`` and run
+``uv run --group examples pytest tests/e2e``. DDK cases are skipped when the
+licensed package is not installed; use an environment containing DDK and run
+pytest without resynchronizing it to exercise those cases.
 
 Copilot customization
 ---------------------
@@ -73,5 +79,6 @@ tags are excluded. The build requires the relevant refs locally:
 
 The script writes all editions and a version manifest under
 ``docs/_build/versioned``. Its root ``index.html`` redirects to ``dev/index.html``.
-The single-version ``sphinx-build`` command remains useful for fast local edits
-and is used by pull-request validation.
+Pull-request validation runs both the strict single-version build and the
+versioned build, using the pull-request revision as the development edition.
+The single-version ``sphinx-build`` command remains useful for fast local edits.

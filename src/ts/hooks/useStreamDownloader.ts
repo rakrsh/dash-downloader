@@ -115,7 +115,10 @@ export function useStreamDownloader(props: DownloaderProps): void {
         if (!response.ok) {
           throw new Error(`Download failed with HTTP ${response.status}`);
         }
-        const headerLength = Number(response.headers.get("Content-Length"));
+        const contentLength = response.headers.get("Content-Length");
+        const headerLength = contentLength === null || contentLength.trim() === ""
+          ? NaN
+          : Number(contentLength);
         const total = Number.isFinite(headerLength) && headerLength >= 0
           ? headerLength
           : descriptor.size_bytes ?? null;
