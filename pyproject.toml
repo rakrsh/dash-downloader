@@ -72,6 +72,7 @@ packages = ["src/dash_downloader"]
 
 [tool.hatch.build.targets.sdist]
 include = [
+  "/CHANGELOG.md",
   "/docs",
   "/examples",
   "/scripts",

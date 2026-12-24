@@ -11,6 +11,7 @@ ASGI adapters, and a headless Dash component with browser progress and cancellat
 .. toctree::
    :maxdepth: 2
    :caption: User guide
+   :hidden:
 
    installation
    quickstart
@@ -24,8 +25,10 @@ ASGI adapters, and a headless Dash component with browser progress and cancellat
 .. toctree::
    :maxdepth: 2
    :caption: Reference
+   :hidden:
 
    reference/api
+   changelog
    development
 
 Key features
@@ -56,16 +59,6 @@ Install the package and configure a persistent secret of at least 32 bytes. The
 .. code-block:: console
 
    python -m pip install dash-downloader
-
-Contents
---------
-
-* :doc:`installation` covers installation and optional dependencies.
-* :doc:`guides/download-sources` explains local files, generated streams, and CSV.
-* :doc:`guides/component` describes component properties and status reporting.
-* :doc:`guides/ui-integrations` covers UI libraries and migration from Dash downloads.
-* :doc:`guides/security` covers ticket handling and trust boundaries.
-* :doc:`reference/api` lists the public Python API.
 
 Architecture at a glance
 ------------------------

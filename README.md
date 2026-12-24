@@ -197,3 +197,5 @@ Compare the streaming endpoint with Dash's base64 helper using
 See the [Sphinx documentation](docs/index.rst) for detailed usage and API
 reference. The repository includes [development and release checks](docs/development.rst),
 plus release and testing guidance for contributors.
+
+See [CHANGELOG.md](CHANGELOG.md) for release highlights and compatibility notes.
